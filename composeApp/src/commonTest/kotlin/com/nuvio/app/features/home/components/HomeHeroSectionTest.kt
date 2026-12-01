@@ -24,6 +24,20 @@ class HomeHeroSectionTest {
     }
 
     @Test
+    fun `compact landscape hero respects viewport height`() {
+        val layout = homeHeroLayout(maxWidthDp = 640f, viewportHeightDp = 320f)
+        assertEquals(true, layout.isTablet)
+        assertEquals(230.4f, layout.heroHeight.value, 0.001f)
+    }
+
+    @Test
+    fun `compact landscape below tablet width uses landscape layout`() {
+        val layout = homeHeroLayout(maxWidthDp = 560f, viewportHeightDp = 300f)
+        assertEquals(true, layout.isTablet)
+        assertEquals(216f, layout.heroHeight.value, 0.001f)
+    }
+
+    @Test
     fun `mobile hero height stays compact without continue watching`() {
         val layout = homeHeroLayout(
             maxWidthDp = 390f,
