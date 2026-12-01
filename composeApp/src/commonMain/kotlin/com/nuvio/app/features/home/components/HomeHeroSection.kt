@@ -493,6 +493,19 @@ internal fun homeHeroLayout(
     mobileBelowSectionHeightHintDp: Float? = null,
 ): HomeHeroLayout =
     when {
+        viewportHeightDp != null &&
+            viewportHeightDp > 0f &&
+            viewportHeightDp <= 480f &&
+            maxWidthDp >= viewportHeightDp * 1.5f -> HomeHeroLayout(
+            isTablet = true,
+            heroHeight = (viewportHeightDp * 0.72f).dp,
+            contentMaxWidth = 480.dp,
+            contentWidthFraction = 0.65f,
+            contentHorizontalPadding = 24.dp,
+            contentVerticalPadding = 8.dp,
+            bottomFadeHeight = (viewportHeightDp * 0.32f).dp,
+            logoWidthFraction = 0.38f,
+        )
         maxWidthDp >= 1200f -> HomeHeroLayout(
             isTablet = true,
             heroHeight = (maxWidthDp * 0.42f).dp.coerceIn(360.dp, 440.dp),
