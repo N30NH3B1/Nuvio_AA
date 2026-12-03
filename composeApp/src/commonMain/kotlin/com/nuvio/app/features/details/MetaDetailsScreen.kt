@@ -88,6 +88,7 @@ import com.nuvio.app.core.ui.LocalOnBackdrop
 import com.nuvio.app.core.ui.NuvioBackButton
 import com.nuvio.app.core.ui.landscapeBrowsingInsets
 import com.nuvio.app.core.ui.LocalLandscapeBrowsing
+import com.nuvio.app.core.ui.PosterLandscapeAspectRatio
 import com.nuvio.app.core.ui.LocalVerticalBarPadding
 import com.nuvio.app.core.ui.verticalBarWidth
 import com.nuvio.app.core.ui.NuvioCardDepthSurface
@@ -261,6 +262,9 @@ fun MetaDetailsScreen(
     var selectedEpisodeZoomAnchor by remember(type, id) { mutableStateOf<PosterZoomAnchor?>(null) }
     var episodeToRate by remember(type, id) { mutableStateOf<MetaVideo?>(null) }
     val episodeOverlayHazeState = rememberHazeState()
+    val landscapeBrowsing = LocalLandscapeBrowsing.current
+    val showEpisodeOverlay = selectedEpisodeZoomAnchor != null ||
+        (landscapeBrowsing && selectedEpisodeForActions != null)
     var selectedSeasonForActions by remember(type, id) { mutableStateOf<Int?>(null) }
     val commentsEnabled by remember {
         TraktCommentsSettings.ensureLoaded()
@@ -465,7 +469,7 @@ fun MetaDetailsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .then(
-                    if (selectedEpisodeZoomAnchor != null) {
+                    if (showEpisodeOverlay) {
                         Modifier.hazeSource(state = episodeOverlayHazeState)
                     } else {
                         Modifier
@@ -1043,7 +1047,6 @@ fun MetaDetailsScreen(
                     ?.audioUrl
                     ?.takeIf { heroTrailerSourceUrl != null && it.isNotBlank() }
 
-                val landscapeBrowsing = LocalLandscapeBrowsing.current
                 BoxWithConstraints(
                     modifier = Modifier.fillMaxSize().landscapeBrowsingInsets(),
                 ) {
@@ -1386,7 +1389,7 @@ fun MetaDetailsScreen(
                         )
 
                         selectedEpisodeForActions
-                            ?.takeIf { selectedEpisodeZoomAnchor == null }
+                            ?.takeUnless { showEpisodeOverlay }
                             ?.let { selectedEpisode ->
                             val isSelectedEpisodeWatched = remember(meta, selectedEpisode, watchedUiState.watchedKeys, progressByVideoId) {
                                 isEpisodeWatchedForActions(
@@ -1668,7 +1671,7 @@ fun MetaDetailsScreen(
         val meta = displayedMeta
         val selectedEpisode = selectedEpisodeForActions
         val zoomAnchor = selectedEpisodeZoomAnchor
-        if (meta != null && selectedEpisode != null && zoomAnchor != null) {
+        if (meta != null && selectedEpisode != null && showEpisodeOverlay) {
             val todayIsoDate = CurrentDateProvider.todayIsoDate()
             val isSelectedEpisodeWatched = remember(meta, selectedEpisode, watchedUiState.watchedKeys, progressByVideoId) {
                 isEpisodeWatchedForActions(
@@ -1713,13 +1716,24 @@ fun MetaDetailsScreen(
                 TrackingRatings.current(meta.ratingReference(selectedEpisode))
             }
             NuvioPosterZoomActionOverlay(
-                imageUrl = zoomAnchor.imageUrl ?: selectedEpisode.thumbnail ?: meta.background ?: meta.poster,
-                title = selectedEpisode.title,
+                imageUrl = zoomAnchor?.imageUrl ?: selectedEpisode.thumbnail ?: meta.background ?: meta.poster,
+                title = if (landscapeBrowsing) {
+                    localizedEpisodeTitle(selectedEpisode.title, selectedEpisode.episode) ?: selectedEpisode.title
+                } else {
+                    selectedEpisode.title
+                },
                 subtitle = localizedSeasonEpisodeCode(selectedEpisode.season, selectedEpisode.episode) ?: seasonLabel,
                 isWatched = isSelectedEpisodeWatched,
                 blurred = metaScreenSettingsUiState.blurUnwatchedEpisodes && !isSelectedEpisodeWatched,
                 depthSurface = NuvioCardDepthSurface.EpisodeCards,
                 anchor = zoomAnchor,
+                landscapeBrowsing = landscapeBrowsing,
+                anchorContainsTitle = true,
+                fallbackAspectRatio = if (selectedEpisode.thumbnail != null || meta.background != null) {
+                    PosterLandscapeAspectRatio
+                } else {
+                    0.675f
+                },
                 actions = buildList {
                     add(
                         PosterZoomOverlayAction(

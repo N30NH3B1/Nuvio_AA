@@ -13,13 +13,19 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -51,6 +57,9 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -136,8 +145,8 @@ private val PosterZoomMenuSpring = spring<Float>(
 
 /**
  * Apple-style long-press preview: the pressed poster lifts off the shelf and
- * springs to the centre of the screen, the app content behind is blurred and
- * dimmed, and an action menu cascades in underneath. Destructive actions burn
+ * springs into a preview, with the blurred and dimmed app behind it.
+ * Actions appear under the preview in portrait and beside it in landscape. Destructive actions burn
  * the centred poster away with [DisintegratingContainer] instead of zooming back.
  */
 @Composable
@@ -153,6 +162,9 @@ fun NuvioPosterZoomActionOverlay(
     hazeState: HazeState,
     onDismissed: () -> Unit,
     modifier: Modifier = Modifier,
+    landscapeBrowsing: Boolean = LocalLandscapeBrowsing.current,
+    anchorContainsTitle: Boolean = false,
+    fallbackAspectRatio: Float = 0.675f,
 ) {
     val tokens = MaterialTheme.nuvio
     val previewShape = RoundedCornerShape(PosterZoomFinalCornerRadius)
@@ -243,13 +255,30 @@ fun NuvioPosterZoomActionOverlay(
             ?.boundsInRoot
             ?.takeIf { it.height > 0f }
             ?.let { it.width / it.height }
-            ?: 0.675f
+            ?: fallbackAspectRatio
         val aspect = anchorAspect.coerceIn(0.35f, 2.4f)
-        val maxPosterWidth = if (aspect >= 1f) maxWidth * 0.8f else maxWidth * 0.6f
-        val posterHeight = min(maxPosterWidth / aspect, maxHeight * 0.44f)
+        val insets = WindowInsets.safeDrawing.asPaddingValues()
+        val layoutDirection = LocalLayoutDirection.current
+        val margin = NuvioTokens.Space.s16
+        val gap = NuvioTokens.Space.s20
+        val safeWidth = (maxWidth - insets.calculateLeftPadding(layoutDirection) -
+            insets.calculateRightPadding(layoutDirection) - margin * 2).coerceAtLeast(0.dp)
+        val safeHeight = (maxHeight - insets.calculateTopPadding() -
+            insets.calculateBottomPadding() - margin * 2).coerceAtLeast(0.dp)
+        val rowWidth = min(800.dp, safeWidth)
+        val menuWidth = if (landscapeBrowsing) min(340.dp, rowWidth * 0.49f)
+            else min(280.dp, maxWidth - NuvioTokens.Space.s48)
+        val showPreviewTitle = !landscapeBrowsing || !anchorContainsTitle || showFallback
+        val maxPosterWidth = when {
+            landscapeBrowsing -> (rowWidth - menuWidth - gap).coerceAtLeast(0.dp)
+            aspect >= 1f -> maxWidth * 0.8f
+            else -> maxWidth * 0.6f
+        }
+        val titleReserve = if (showPreviewTitle) 80.dp else 0.dp
+        val maxPosterHeight = if (landscapeBrowsing) (safeHeight - titleReserve).coerceAtLeast(0.dp)
+            else maxHeight * 0.44f
+        val posterHeight = min(maxPosterWidth / aspect, maxPosterHeight)
         val posterWidth = posterHeight * aspect
-        val menuWidth = min(280.dp, maxWidth - NuvioTokens.Space.s48)
-        val columnWidth = max(posterWidth, menuWidth)
 
         Box(
             modifier = Modifier
@@ -272,97 +301,61 @@ fun NuvioPosterZoomActionOverlay(
                 ),
         )
 
-        Column(
-            modifier = Modifier
-                .align(Alignment.Center)
-                .width(columnWidth),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            // Invisible slot marking where the zoomed poster comes to rest.
+        val posterSlot: @Composable () -> Unit = {
             Box(
                 modifier = Modifier
                     .size(width = posterWidth, height = posterHeight)
                     .onGloballyPositioned { coordinates -> slotBounds = coordinates.boundsInRoot() },
             )
+        }
+        val previewTitle: @Composable (Modifier) -> Unit = { titleModifier ->
+            PosterZoomPreviewTitle(title, subtitle, titleModifier, menuProgress = { menu.value })
+        }
+        val actionMenu: @Composable () -> Unit = {
+            PosterZoomActionMenu(
+                actions = frozenActions,
+                enabled = phase == PosterZoomPhase.Open,
+                onSelected = ::select,
+                menuProgress = { menu.value },
+                modifier = Modifier.width(menuWidth),
+                landscapeMaxHeight = safeHeight.takeIf { landscapeBrowsing },
+            )
+        }
 
-            Spacer(modifier = Modifier.height(NuvioTokens.Space.s18))
-
-            Column(
-                modifier = Modifier
-                    .width(columnWidth)
-                    .graphicsLayer {
-                        val progress = menu.value.coerceIn(0f, 1f)
-                        alpha = progress
-                        translationY = (1f - progress) * NuvioTokens.Space.s10.toPx()
-                    },
-                horizontalAlignment = Alignment.CenterHorizontally,
+        if (landscapeBrowsing) {
+            Box(
+                modifier = Modifier.fillMaxSize().padding(insets).padding(margin),
+                contentAlignment = Alignment.Center,
             ) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = tokens.colors.textPrimary,
-                    fontWeight = FontWeight.SemiBold,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(horizontal = NuvioTokens.Space.s12),
-                )
-                if (!subtitle.isNullOrBlank()) {
-                    Spacer(modifier = Modifier.height(NuvioTokens.Space.s4))
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = tokens.colors.textMuted,
-                        textAlign = TextAlign.Center,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(horizontal = NuvioTokens.Space.s12),
-                    )
+                Row(
+                    modifier = Modifier.width(rowWidth),
+                    horizontalArrangement = Arrangement.spacedBy(gap),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(
+                        modifier = Modifier.width(maxPosterWidth),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        posterSlot()
+                        if (showPreviewTitle) {
+                            Spacer(Modifier.height(NuvioTokens.Space.s10))
+                            previewTitle(Modifier.fillMaxWidth())
+                        }
+                    }
+                    actionMenu()
                 }
             }
-
-            Spacer(modifier = Modifier.height(NuvioTokens.Space.s14))
-
+        } else {
+            val columnWidth = max(posterWidth, menuWidth)
             Column(
-                modifier = Modifier
-                    .width(menuWidth)
-                    .graphicsLayer {
-                        val progress = menu.value
-                        val clamped = progress.coerceIn(0f, 1f)
-                        alpha = clamped
-                        val scale = 0.62f + 0.38f * progress
-                        scaleX = scale
-                        scaleY = scale
-                        transformOrigin = TransformOrigin(0.5f, 0f)
-                    }
-                    .graphicsLayer {
-                        shape = RoundedCornerShape(NuvioTokens.Space.s20.toPx())
-                        clip = true
-                    }
-                    .background(tokens.colors.surfaceElevated),
+                modifier = Modifier.align(Alignment.Center).width(columnWidth),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                frozenActions.forEachIndexed { index, action ->
-                    if (index > 0) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(NuvioTokens.Space.hairline)
-                                .background(tokens.colors.textPrimary.copy(alpha = 0.08f)),
-                        )
-                    }
-                    PosterZoomMenuRow(
-                        action = action,
-                        enabled = phase == PosterZoomPhase.Open,
-                        onSelected = { select(action) },
-                        modifier = Modifier.graphicsLayer {
-                            val stagger = index * 0.07f
-                            val progress = ((menu.value.coerceIn(0f, 1f) - stagger) / (1f - stagger))
-                                .coerceIn(0f, 1f)
-                            alpha = progress
-                            translationY = (1f - progress) * NuvioTokens.Space.s8.toPx()
-                        },
-                    )
-                }
+                posterSlot()
+                Spacer(Modifier.height(NuvioTokens.Space.s18))
+                previewTitle(Modifier.width(columnWidth))
+                Spacer(Modifier.height(NuvioTokens.Space.s14))
+                actionMenu()
             }
         }
 
@@ -371,6 +364,11 @@ fun NuvioPosterZoomActionOverlay(
             modifier = Modifier
                 .align(AbsoluteAlignment.TopLeft)
                 .size(width = posterWidth, height = posterHeight)
+                .then(
+                    if (showPreviewTitle) Modifier else Modifier.semantics {
+                        contentDescription = if (subtitle.isNullOrBlank()) title else "$title, $subtitle"
+                    },
+                )
                 .graphicsLayer {
                     val slot = slotBounds
                     if (slot == null || slot.width <= 0f) {
@@ -454,7 +452,7 @@ fun NuvioPosterZoomActionOverlay(
                                     .then(if (blurred) Modifier.blur(NuvioTokens.Space.s18) else Modifier),
                                 contentScale = ContentScale.Crop,
                             )
-                        } else {
+                        } else if (!landscapeBrowsing) {
                             Text(
                                 text = title,
                                 modifier = Modifier.padding(NuvioTokens.Space.s14),
@@ -489,10 +487,111 @@ fun NuvioPosterZoomActionOverlay(
 }
 
 @Composable
+private fun PosterZoomPreviewTitle(
+    title: String,
+    subtitle: String?,
+    modifier: Modifier,
+    menuProgress: () -> Float,
+) {
+    val tokens = MaterialTheme.nuvio
+    Column(
+        modifier = modifier.graphicsLayer {
+            val progress = menuProgress().coerceIn(0f, 1f)
+            alpha = progress
+            translationY = (1f - progress) * NuvioTokens.Space.s10.toPx()
+        },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium,
+            color = tokens.colors.textPrimary,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(horizontal = NuvioTokens.Space.s12),
+        )
+        if (!subtitle.isNullOrBlank()) {
+            Spacer(Modifier.height(NuvioTokens.Space.s4))
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodyMedium,
+                color = tokens.colors.textMuted,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(horizontal = NuvioTokens.Space.s12),
+            )
+        }
+    }
+}
+
+@Composable
+private fun PosterZoomActionMenu(
+    actions: List<PosterZoomOverlayAction>,
+    enabled: Boolean,
+    onSelected: (PosterZoomOverlayAction) -> Unit,
+    menuProgress: () -> Float,
+    modifier: Modifier,
+    landscapeMaxHeight: Dp?,
+) {
+    val tokens = MaterialTheme.nuvio
+    val landscape = landscapeMaxHeight != null
+    val scrollModifier = if (landscapeMaxHeight != null) {
+        Modifier.heightIn(max = landscapeMaxHeight).verticalScroll(rememberScrollState())
+    } else {
+        Modifier
+    }
+    Column(
+        modifier = modifier
+            .graphicsLayer {
+                val progress = menuProgress()
+                alpha = progress.coerceIn(0f, 1f)
+                val scale = 0.62f + 0.38f * progress
+                scaleX = scale
+                scaleY = scale
+                transformOrigin = TransformOrigin(0.5f, if (landscape) 0.5f else 0f)
+            }
+            .graphicsLayer {
+                shape = RoundedCornerShape(NuvioTokens.Space.s20.toPx())
+                clip = true
+            }
+            .background(tokens.colors.surfaceElevated)
+            .then(scrollModifier),
+    ) {
+        actions.forEachIndexed { index, action ->
+            if (index > 0) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(NuvioTokens.Space.hairline)
+                        .background(tokens.colors.textPrimary.copy(alpha = 0.08f)),
+                )
+            }
+            PosterZoomMenuRow(
+                action = action,
+                enabled = enabled,
+                onSelected = { onSelected(action) },
+                landscape = landscape,
+                modifier = Modifier.graphicsLayer {
+                    val stagger = index * 0.07f
+                    val progress = ((menuProgress().coerceIn(0f, 1f) - stagger) / (1f - stagger))
+                        .coerceIn(0f, 1f)
+                    alpha = progress
+                    translationY = (1f - progress) * NuvioTokens.Space.s8.toPx()
+                },
+            )
+        }
+    }
+}
+
+@Composable
 private fun PosterZoomMenuRow(
     action: PosterZoomOverlayAction,
     enabled: Boolean,
     onSelected: () -> Unit,
+    landscape: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val tokens = MaterialTheme.nuvio
@@ -501,7 +600,11 @@ private fun PosterZoomMenuRow(
         modifier = modifier
             .fillMaxWidth()
             .clickable(enabled = enabled, onClick = onSelected)
-            .padding(horizontal = NuvioTokens.Space.s18, vertical = NuvioTokens.Space.s16),
+            .then(if (landscape) Modifier.heightIn(min = NuvioTokens.Space.s48) else Modifier)
+            .padding(
+                horizontal = NuvioTokens.Space.s18,
+                vertical = if (landscape) NuvioTokens.Space.s8 else NuvioTokens.Space.s16,
+            ),
         horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s12),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -510,7 +613,7 @@ private fun PosterZoomMenuRow(
             style = MaterialTheme.typography.bodyLarge,
             color = contentColor,
             fontWeight = FontWeight.Medium,
-            maxLines = 1,
+            maxLines = if (landscape) 2 else 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )

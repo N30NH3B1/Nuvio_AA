@@ -179,6 +179,7 @@ import com.nuvio.app.features.watching.application.WatchingActions
 import com.nuvio.app.features.watching.application.WatchingState
 import com.nuvio.app.features.watching.application.canMarkWatched
 import com.nuvio.app.features.watchprogress.ContinueWatchingItem
+import com.nuvio.app.features.watchprogress.ContinueWatchingSectionStyle
 import com.nuvio.app.features.watchprogress.ContinueWatchingPreferencesRepository
 import com.nuvio.app.features.watchprogress.ResumePromptRepository
 import com.nuvio.app.features.watchprogress.WatchProgressRepository
@@ -1322,11 +1323,13 @@ internal fun MainAppContent(
                     .background(MaterialTheme.nuvio.colors.background),
             ) {
             val landscapeBrowsing = !isIos && isLandscapeBrowsingWindow(maxWidth, maxHeight)
+            val showContinueWatchingOverlay = selectedContinueWatchingZoomAnchor != null ||
+                (landscapeBrowsing && selectedContinueWatchingForActions != null)
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .then(
-                        if (selectedPosterActionTarget != null || selectedContinueWatchingZoomAnchor != null) {
+                        if (selectedPosterActionTarget != null || showContinueWatchingOverlay) {
                             Modifier.hazeSource(state = posterOverlayHazeState)
                         } else {
                             Modifier
@@ -1768,6 +1771,7 @@ internal fun MainAppContent(
                             },
                         isWatched = isWatched,
                         anchor = selectedPosterAnchor,
+                        landscapeBrowsing = landscapeBrowsing,
                         actions = listOf(
                             PosterZoomOverlayAction(
                                 icon = if (isSaved) Icons.Default.DeleteOutline else Icons.Default.Add,
@@ -1910,21 +1914,25 @@ internal fun MainAppContent(
             }
 
             selectedContinueWatchingForActions?.let { item ->
-                selectedContinueWatchingZoomAnchor?.let { anchor ->
+                if (showContinueWatchingOverlay) {
+                    val anchor = selectedContinueWatchingZoomAnchor
                     key(item.videoId, anchor) {
+                        val artwork = anchor?.imageUrl ?: item.poster ?: item.imageUrl
                         val showManualPlayOption = streamAutoPlayEnabled && canSelectContinueWatchingStreams(item)
                         val showDetailsOption = !item.isCloudLibraryContinueWatchingItem()
                         NuvioPosterZoomActionOverlay(
-                            imageUrl = cloudLibraryDisplayArtworkUrl(anchor.imageUrl ?: item.poster ?: item.imageUrl),
+                            imageUrl = cloudLibraryDisplayArtworkUrl(artwork),
                             title = item.title,
                             subtitle = localizedContinueWatchingSubtitle(item),
                             blurred = item.shouldBlurContinueWatchingArtwork(
                                 blurUnwatchedEpisodes = continueWatchingPreferencesUiState.blurNextUp,
                                 useEpisodeThumbnails = continueWatchingPreferencesUiState.useEpisodeThumbnails,
-                                artworkUrl = anchor.imageUrl ?: item.poster ?: item.imageUrl,
+                                artworkUrl = artwork,
                             ),
                             depthSurface = NuvioCardDepthSurface.ContinueWatching,
                             anchor = anchor,
+                            landscapeBrowsing = landscapeBrowsing,
+                            anchorContainsTitle = continueWatchingPreferencesUiState.style == ContinueWatchingSectionStyle.Card,
                             actions = buildList {
                                 if (showDetailsOption) {
                                     add(
@@ -1990,7 +1998,7 @@ internal fun MainAppContent(
             }
 
             NuvioContinueWatchingActionSheet(
-                item = selectedContinueWatchingForActions.takeIf { selectedContinueWatchingZoomAnchor == null },
+                item = selectedContinueWatchingForActions.takeUnless { showContinueWatchingOverlay },
                 showManualPlayOption = streamAutoPlayEnabled &&
                     selectedContinueWatchingForActions?.let(::canSelectContinueWatchingStreams) == true,
                 showDetailsOption = selectedContinueWatchingForActions?.isCloudLibraryContinueWatchingItem() != true,
