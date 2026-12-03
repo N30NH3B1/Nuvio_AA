@@ -43,8 +43,9 @@ class ProviderFilterRowTest {
     }
 
     @Test
-    fun landscapeStreamChoicesFollowTheDriverSide() {
+    fun landscapeStreamChoicesAndBackButtonFollowTheDriverSide() {
         val side = mutableStateOf(LandscapeDriverSide.Left)
+        var backPresses = 0
         val stream = StreamItem(name = "Sample stream", addonName = "Provider", addonId = "provider")
         val state = StreamsUiState(groups = listOf(AddonStreamGroup("Provider", "provider", listOf(stream))))
         compose.setContent {
@@ -71,6 +72,7 @@ class ProviderFilterRowTest {
                         onStreamSelected = { _, _, _ -> },
                         onStreamLongPress = {},
                         onRefresh = {},
+                        onBack = { backPresses++ },
                         modifier = Modifier.size(640.dp, 320.dp),
                     )
                 }
@@ -79,10 +81,21 @@ class ProviderFilterRowTest {
 
         fun choicesBounds() = compose.onNodeWithText("Sample stream").getUnclippedBoundsInRoot()
         fun previewBounds() = compose.onNodeWithText("Movie preview").getUnclippedBoundsInRoot()
+        val back = compose.onNodeWithContentDescription("Back")
+        fun backBounds() = back.getUnclippedBoundsInRoot()
+        fun filtersBounds() = compose.onNodeWithContentDescription("Refresh streams").getUnclippedBoundsInRoot()
+
         assertTrue(choicesBounds().right < previewBounds().left)
+        assertTrue(backBounds().right < previewBounds().left)
+        assertTrue(backBounds().bottom < filtersBounds().top)
+        back.performClick()
 
         compose.runOnIdle { side.value = LandscapeDriverSide.Right }
         assertTrue(previewBounds().right < choicesBounds().left)
+        assertTrue(previewBounds().right < backBounds().left)
+        assertTrue(backBounds().bottom < filtersBounds().top)
+        back.performClick()
+        compose.runOnIdle { assertEquals(2, backPresses) }
     }
 
     private fun verifyProviderResults(inPlayer: Boolean) {

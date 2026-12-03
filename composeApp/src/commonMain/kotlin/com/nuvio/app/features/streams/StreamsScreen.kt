@@ -45,7 +45,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -80,9 +79,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import coil3.compose.AsyncImage
 import com.nuvio.app.core.ui.nuvioSafeBottomPadding
 import com.nuvio.app.core.ui.shimmer
-import com.nuvio.app.core.ui.LandscapeDriverSide
 import com.nuvio.app.core.ui.LocalLandscapeBrowsing
-import com.nuvio.app.core.ui.LocalLandscapeDriverSide
 import com.nuvio.app.core.ui.landscapeBrowsingInsets
 import com.nuvio.app.core.ui.LocalVerticalBarPadding
 import com.nuvio.app.core.ui.centeredVerticalBarPadding
@@ -267,6 +264,7 @@ fun StreamsScreen(
                 },
                 onStreamLongPress = { stream -> streamActionsTarget = stream },
                 onRefresh = reloadStreams,
+                onBack = onBack,
             )
         } else {
             MobileStreamsLayout(
@@ -292,32 +290,23 @@ fun StreamsScreen(
             )
         }
 
-        val backAlignment = when {
-            !landscapeBrowsing -> Alignment.TopStart
-            LocalLandscapeDriverSide.current == LandscapeDriverSide.Left -> AbsoluteAlignment.TopRight
-            else -> AbsoluteAlignment.TopLeft
-        }
-        Row(
-            modifier = Modifier
-                .align(backAlignment)
-                .padding(LocalVerticalBarPadding.current)
-                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
-                .padding(
-                    start = 12.dp,
-                    top = if (useNativeNavigation) 52.dp else 8.dp,
-                    end = if (landscapeBrowsing) 12.dp else 0.dp,
-                ),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            NuvioBackButton(
-                onClick = onBack,
+        if (!landscapeBrowsing) {
+            Row(
                 modifier = Modifier
-                    .size(40.dp),
-                containerColor = MaterialTheme.colorScheme.background.copy(alpha = 0.45f),
-                contentColor = MaterialTheme.colorScheme.onBackground,
-            )
+                    .align(Alignment.TopStart)
+                    .padding(LocalVerticalBarPadding.current)
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
+                    .padding(start = 12.dp, top = if (useNativeNavigation) 52.dp else 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                NuvioBackButton(
+                    onClick = onBack,
+                    modifier = Modifier.size(40.dp),
+                    containerColor = MaterialTheme.colorScheme.background.copy(alpha = 0.45f),
+                    contentColor = MaterialTheme.colorScheme.onBackground,
+                )
+            }
         }
-
 
         StreamActionsSheet(
             stream = streamActionsTarget,

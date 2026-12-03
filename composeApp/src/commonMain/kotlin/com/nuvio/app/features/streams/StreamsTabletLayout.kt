@@ -28,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,8 +49,10 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import coil3.compose.AsyncImage
 import com.nuvio.app.core.ui.platformPhysicalTopInset
 import com.nuvio.app.core.ui.shimmer
+import com.nuvio.app.core.ui.LandscapeDriverSide
 import com.nuvio.app.core.ui.LocalLandscapeBrowsing
 import com.nuvio.app.core.ui.LocalLandscapeDriverSide
+import com.nuvio.app.core.ui.NuvioBackButton
 import com.nuvio.app.core.ui.OrderedLandscapeRow
 import com.nuvio.app.core.ui.LocalOnBackdrop
 import com.nuvio.app.core.ui.LocalVerticalBarPadding
@@ -81,6 +84,7 @@ internal fun TabletStreamsLayout(
     onStreamSelected: (stream: StreamItem, resumePositionMs: Long?, resumeProgressFraction: Float?) -> Unit,
     onStreamLongPress: (StreamItem) -> Unit,
     onRefresh: () -> Unit,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val hazeState = rememberHazeState()
@@ -152,8 +156,9 @@ internal fun TabletStreamsLayout(
         val verticalBar = LocalVerticalBarPadding.current
         val layoutDirection = LocalLayoutDirection.current
         val landscapeBrowsing = LocalLandscapeBrowsing.current
+        val driverSide = LocalLandscapeDriverSide.current
         val rowDirection = when {
-            landscapeBrowsing -> LocalLandscapeDriverSide.current.rowDirection
+            landscapeBrowsing -> driverSide.rowDirection
             layoutDirection == LayoutDirection.Ltr -> LayoutDirection.Rtl
             else -> LayoutDirection.Ltr
         }
@@ -169,7 +174,7 @@ internal fun TabletStreamsLayout(
                 .padding(horizontal = if (landscapeBrowsing) 8.dp else 0.dp),
             horizontalArrangement = Arrangement.spacedBy(if (landscapeBrowsing) 8.dp else 0.dp),
         ) {
-            Box(
+            Column(
                 modifier = Modifier
                     .weight(0.6f)
                     .fillMaxHeight()
@@ -180,9 +185,22 @@ internal fun TabletStreamsLayout(
                         bottom = if (landscapeBrowsing) 8.dp else 12.dp,
                     ),
             ) {
+                if (landscapeBrowsing) {
+                    NuvioBackButton(
+                        onClick = onBack,
+                        modifier = Modifier.align(
+                            if (driverSide == LandscapeDriverSide.Left) AbsoluteAlignment.Left else AbsoluteAlignment.Right,
+                        ),
+                        buttonSize = 48.dp,
+                        containerColor = MaterialTheme.colorScheme.background.copy(alpha = 0.45f),
+                        contentColor = MaterialTheme.colorScheme.onBackground,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                }
                 Box(
                     modifier = Modifier
-                        .fillMaxSize()
+                        .fillMaxWidth()
+                        .weight(1f)
                         .clip(RoundedCornerShape(24.dp))
                         .hazeEffect(state = hazeState) {
                             inputScale = HazeInputScale.Fixed(0.66f)
