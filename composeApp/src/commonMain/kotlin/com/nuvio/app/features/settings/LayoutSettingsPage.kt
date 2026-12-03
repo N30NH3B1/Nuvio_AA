@@ -6,6 +6,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nuvio.app.core.ui.Chip
+import com.nuvio.app.core.ui.LandscapeDriverSide
 import com.nuvio.app.core.ui.floatingNavigationGlowSupported
 import com.nuvio.app.core.ui.labelRes
 import com.nuvio.app.isIos
@@ -31,6 +33,10 @@ import nuvio.composeapp.generated.resources.settings_content_discovery_meta_scre
 import nuvio.composeapp.generated.resources.settings_nav_bar_glow_off
 import nuvio.composeapp.generated.resources.settings_nav_bar_glow_on
 import nuvio.composeapp.generated.resources.settings_nav_bar_summary
+import nuvio.composeapp.generated.resources.settings_driver_side
+import nuvio.composeapp.generated.resources.settings_driver_side_description
+import nuvio.composeapp.generated.resources.settings_driver_side_left
+import nuvio.composeapp.generated.resources.settings_driver_side_right
 import org.jetbrains.compose.resources.stringResource
 
 internal fun LazyListScope.layoutSettingsContent(
@@ -43,6 +49,31 @@ internal fun LazyListScope.layoutSettingsContent(
     onContinueWatchingClick: () -> Unit,
     onPosterCustomizationClick: () -> Unit,
 ) {
+    if (!isIos) {
+        item(key = "landscape-driver-side") {
+            val driverSide by ThemeSettingsRepository.landscapeDriverSide.collectAsStateWithLifecycle()
+            SettingsGroup(isTablet = isTablet) {
+                SettingsChipRow(
+                    title = stringResource(Res.string.settings_driver_side),
+                    description = stringResource(Res.string.settings_driver_side_description),
+                    isTablet = isTablet,
+                ) {
+                    LandscapeDriverSide.entries.forEach { side ->
+                        Chip(
+                            label = stringResource(
+                                when (side) {
+                                    LandscapeDriverSide.Left -> Res.string.settings_driver_side_left
+                                    LandscapeDriverSide.Right -> Res.string.settings_driver_side_right
+                                },
+                            ),
+                            selected = driverSide == side,
+                            onClick = { ThemeSettingsRepository.setLandscapeDriverSide(side) },
+                        )
+                    }
+                }
+            }
+        }
+    }
     item {
         SettingsSection(
             title = stringResource(Res.string.settings_appearance_section_home),

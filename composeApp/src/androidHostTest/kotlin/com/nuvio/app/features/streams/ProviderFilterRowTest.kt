@@ -1,12 +1,20 @@
 package com.nuvio.app.features.streams
 
 import android.app.Application
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
+import com.nuvio.app.core.ui.LandscapeDriverSide
+import com.nuvio.app.core.ui.LocalLandscapeBrowsing
+import com.nuvio.app.core.ui.LocalLandscapeDriverSide
 import com.nuvio.app.core.ui.NuvioTheme
 import com.nuvio.app.features.player.PlayerProviderFilterRow
 import org.junit.Rule
@@ -16,6 +24,7 @@ import org.robolectric.annotation.Config
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = Application::class, qualifiers = "w900dp-h600dp-land")
@@ -31,6 +40,49 @@ class ProviderFilterRowTest {
     @Test
     fun playerSelectionTracksProviderResults() {
         verifyProviderResults(inPlayer = true)
+    }
+
+    @Test
+    fun landscapeStreamChoicesFollowTheDriverSide() {
+        val side = mutableStateOf(LandscapeDriverSide.Left)
+        val stream = StreamItem(name = "Sample stream", addonName = "Provider", addonId = "provider")
+        val state = StreamsUiState(groups = listOf(AddonStreamGroup("Provider", "provider", listOf(stream))))
+        compose.setContent {
+            NuvioTheme {
+                CompositionLocalProvider(
+                    LocalLandscapeBrowsing provides true,
+                    LocalLandscapeDriverSide provides side.value,
+                ) {
+                    TabletStreamsLayout(
+                        isEpisode = false,
+                        title = "Movie preview",
+                        logo = null,
+                        poster = null,
+                        background = null,
+                        episodeThumbnail = null,
+                        seasonNumber = null,
+                        episodeNumber = null,
+                        episodeTitle = null,
+                        uiState = state,
+                        debridEnabled = false,
+                        appendInstantServiceToDefaultName = false,
+                        resumePositionMs = null,
+                        resumeProgressFraction = null,
+                        onStreamSelected = { _, _, _ -> },
+                        onStreamLongPress = {},
+                        onRefresh = {},
+                        modifier = Modifier.size(640.dp, 320.dp),
+                    )
+                }
+            }
+        }
+
+        fun choicesBounds() = compose.onNodeWithText("Sample stream").getUnclippedBoundsInRoot()
+        fun previewBounds() = compose.onNodeWithText("Movie preview").getUnclippedBoundsInRoot()
+        assertTrue(choicesBounds().right < previewBounds().left)
+
+        compose.runOnIdle { side.value = LandscapeDriverSide.Right }
+        assertTrue(previewBounds().right < choicesBounds().left)
     }
 
     private fun verifyProviderResults(inPlayer: Boolean) {

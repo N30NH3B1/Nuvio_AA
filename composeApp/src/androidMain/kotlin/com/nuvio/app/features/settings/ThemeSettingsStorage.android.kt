@@ -20,6 +20,7 @@ actual object ThemeSettingsStorage {
     private const val amoledEnabledKey = "amoled_enabled"
     private const val liquidGlassNativeTabBarEnabledKey = "liquid_glass_native_tab_bar_enabled"
     private const val selectedAppLanguageKey = "selected_app_language"
+    private const val landscapeDriverSideKey = "landscape_driver_side"
     private const val NAV_BAR_STYLE_KEY = "nav_bar_style"
     private const val navBarGlowEnabledKey = "nav_bar_glow_enabled"
     private val profileScopedSyncKeys = listOf(
@@ -120,6 +121,13 @@ actual object ThemeSettingsStorage {
                 LocaleListCompat.forLanguageTags(languageCode),
             )
         }
+    }
+
+    actual fun loadLandscapeDriverSide(): String? =
+        preferences?.getString(landscapeDriverSideKey, null)
+
+    actual fun saveLandscapeDriverSide(side: String) {
+        preferences?.edit()?.putString(landscapeDriverSideKey, side)?.apply()
     }
 
     actual fun loadNavBarStyle(): String? =

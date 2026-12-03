@@ -45,6 +45,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -79,7 +80,9 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import coil3.compose.AsyncImage
 import com.nuvio.app.core.ui.nuvioSafeBottomPadding
 import com.nuvio.app.core.ui.shimmer
+import com.nuvio.app.core.ui.LandscapeDriverSide
 import com.nuvio.app.core.ui.LocalLandscapeBrowsing
+import com.nuvio.app.core.ui.LocalLandscapeDriverSide
 import com.nuvio.app.core.ui.landscapeBrowsingInsets
 import com.nuvio.app.core.ui.LocalVerticalBarPadding
 import com.nuvio.app.core.ui.centeredVerticalBarPadding
@@ -240,7 +243,8 @@ fun StreamsScreen(
             .background(MaterialTheme.colorScheme.background)
             .landscapeBrowsingInsets(),
     ) {
-        val isTabletLayout = maxWidth >= 768.dp
+        val landscapeBrowsing = LocalLandscapeBrowsing.current
+        val isTabletLayout = landscapeBrowsing || maxWidth >= 768.dp
 
         if (isTabletLayout) {
             TabletStreamsLayout(
@@ -288,12 +292,21 @@ fun StreamsScreen(
             )
         }
 
+        val backAlignment = when {
+            !landscapeBrowsing -> Alignment.TopStart
+            LocalLandscapeDriverSide.current == LandscapeDriverSide.Left -> AbsoluteAlignment.TopRight
+            else -> AbsoluteAlignment.TopLeft
+        }
         Row(
             modifier = Modifier
-                .align(Alignment.TopStart)
+                .align(backAlignment)
                 .padding(LocalVerticalBarPadding.current)
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
-                .padding(start = 12.dp, top = if (useNativeNavigation) 52.dp else 8.dp),
+                .padding(
+                    start = 12.dp,
+                    top = if (useNativeNavigation) 52.dp else 8.dp,
+                    end = if (landscapeBrowsing) 12.dp else 0.dp,
+                ),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             NuvioBackButton(

@@ -3,6 +3,7 @@ package com.nuvio.app.core.ui
 import android.app.Application
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -25,8 +26,9 @@ class PosterZoomActionOverlayTest {
     val compose = createComposeRule()
 
     @Test
-    fun landscapePlacesActionsBesideTheTitleAndLetsTheLastActionScrollIntoView() {
+    fun landscapeMovesScrollableActionsToEitherDriverSide() {
         var selected: Int? = null
+        val driverSide = mutableStateOf(LandscapeDriverSide.Left)
         compose.setContent {
             NuvioTheme {
                 NuvioPosterZoomActionOverlay(
@@ -40,13 +42,17 @@ class PosterZoomActionOverlayTest {
                     hazeState = rememberHazeState(),
                     onDismissed = {},
                     landscapeBrowsing = true,
+                    driverSide = driverSide.value,
                 )
             }
         }
 
-        val title = compose.onNodeWithText("Episode preview").getUnclippedBoundsInRoot()
-        val firstAction = compose.onNodeWithText("Action 0").getUnclippedBoundsInRoot()
-        assertTrue(title.right < firstAction.left)
+        fun titleBounds() = compose.onNodeWithText("Episode preview").getUnclippedBoundsInRoot()
+        fun actionBounds() = compose.onNodeWithText("Action 0").getUnclippedBoundsInRoot()
+        assertTrue(actionBounds().right < titleBounds().left)
+
+        compose.runOnIdle { driverSide.value = LandscapeDriverSide.Right }
+        assertTrue(titleBounds().right < actionBounds().left)
 
         compose.onNodeWithText("Action 7").performScrollTo().assertIsDisplayed().performClick()
         compose.runOnIdle { assertEquals(7, selected) }

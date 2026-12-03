@@ -2,6 +2,7 @@ package com.nuvio.app.features.settings
 
 import com.nuvio.app.core.ui.AppTheme
 import com.nuvio.app.core.ui.CustomThemeColors
+import com.nuvio.app.core.ui.LandscapeDriverSide
 import com.nuvio.app.core.ui.NativeTabBridge
 import com.nuvio.app.core.ui.ThemeColors
 import com.nuvio.app.features.membership.MemberAccessRepository
@@ -36,6 +37,9 @@ object ThemeSettingsRepository {
 
     private val _selectedAppLanguage = MutableStateFlow(AppLanguage.DEVICE)
     val selectedAppLanguage: StateFlow<AppLanguage> = _selectedAppLanguage.asStateFlow()
+
+    private val _landscapeDriverSide = MutableStateFlow(LandscapeDriverSide.Left)
+    internal val landscapeDriverSide = _landscapeDriverSide.asStateFlow()
 
     private val _navBarStyle = MutableStateFlow(NavBarStyle.ADAPTIVE)
     val navBarStyle: StateFlow<NavBarStyle> = _navBarStyle.asStateFlow()
@@ -94,6 +98,7 @@ object ThemeSettingsRepository {
         ThemeSettingsStorage.applySelectedAppLanguage(appLanguage.code)
         _selectedAppLanguage.value = appLanguage
         _navBarGlowEnabled.value = ThemeSettingsStorage.loadNavBarGlowEnabled() ?: true
+        _landscapeDriverSide.value = LandscapeDriverSide.fromKey(ThemeSettingsStorage.loadLandscapeDriverSide())
         _navBarStyle.value = NavBarStyle.fromKey(ThemeSettingsStorage.loadNavBarStyle())
     }
 
@@ -139,6 +144,13 @@ object ThemeSettingsRepository {
         ThemeSettingsStorage.saveSelectedAppLanguage(language.code)
         ThemeSettingsStorage.applySelectedAppLanguage(language.code)
         _selectedAppLanguage.value = language
+    }
+
+    internal fun setLandscapeDriverSide(side: LandscapeDriverSide) {
+        ensureLoaded()
+        if (_landscapeDriverSide.value == side) return
+        ThemeSettingsStorage.saveLandscapeDriverSide(side.name)
+        _landscapeDriverSide.value = side
     }
 
     fun setNavBarStyle(style: NavBarStyle) {

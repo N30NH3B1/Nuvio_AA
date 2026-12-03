@@ -11,11 +11,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
+import com.nuvio.app.core.ui.LandscapeDriverSide
 import com.nuvio.app.core.ui.NuvioTheme
 import com.nuvio.app.features.player.AndroidPlaybackEngine
 import com.nuvio.app.features.player.PlayerSettingsRepository
@@ -54,6 +57,38 @@ class SettingsPagesTest {
     fun clearState() {
         PlayerSettingsRepository.clearLocalState()
         ThemeSettingsRepository.clearLocalState()
+    }
+
+    @Test
+    fun layoutDriverSideIsStoredLocallyAndRestored() {
+        compose.setContent {
+            NuvioTheme {
+                LazyColumn(Modifier.fillMaxSize()) {
+                    layoutSettingsContent(
+                        isTablet = false,
+                        liquidGlassNativeTabBarSupported = false,
+                        onHomescreenClick = {},
+                        onMetaScreenClick = {},
+                        onStreamsClick = {},
+                        onCollectionsClick = {},
+                        onContinueWatchingClick = {},
+                        onPosterCustomizationClick = {},
+                    )
+                }
+            }
+        }
+
+        compose.onNodeWithText("Right (RHD)").performClick()
+        compose.runOnIdle {
+            assertEquals(LandscapeDriverSide.Right, ThemeSettingsRepository.landscapeDriverSide.value)
+            ThemeSettingsRepository.clearLocalState()
+            ThemeSettingsRepository.ensureLoaded()
+            assertEquals(LandscapeDriverSide.Right, ThemeSettingsRepository.landscapeDriverSide.value)
+        }
+        compose.onNodeWithText("Left (LHD)").performClick()
+        compose.runOnIdle {
+            assertEquals(LandscapeDriverSide.Left, ThemeSettingsRepository.landscapeDriverSide.value)
+        }
     }
 
     @Test
@@ -125,7 +160,9 @@ class SettingsPagesTest {
             compose.onNode(hasText(label) and hasClickAction()).performScrollTo().performClick()
             assertEquals(destination, opened)
         }
-        compose.onNode(hasText("Navigation Bar") and hasClickAction()).performScrollTo().performClick()
+        val navigationBar = hasText("Navigation Bar") and hasClickAction()
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(navigationBar)
+        compose.onNode(navigationBar).performClick()
         compose.onNodeWithText("Classic").performScrollTo().performClick()
         assertEquals(NavBarStyle.CLASSIC, ThemeSettingsRepository.navBarStyle.value)
         compose.runOnIdle { ThemeSettingsRepository.onProfileChanged() }

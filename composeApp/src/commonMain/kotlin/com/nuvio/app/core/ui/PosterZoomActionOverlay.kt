@@ -150,7 +150,7 @@ private val PosterZoomMenuSpring = spring<Float>(
  * the centred poster away with [DisintegratingContainer] instead of zooming back.
  */
 @Composable
-fun NuvioPosterZoomActionOverlay(
+internal fun NuvioPosterZoomActionOverlay(
     imageUrl: String?,
     title: String,
     subtitle: String?,
@@ -165,6 +165,7 @@ fun NuvioPosterZoomActionOverlay(
     landscapeBrowsing: Boolean = LocalLandscapeBrowsing.current,
     anchorContainsTitle: Boolean = false,
     fallbackAspectRatio: Float = 0.675f,
+    driverSide: LandscapeDriverSide = LocalLandscapeDriverSide.current,
 ) {
     val tokens = MaterialTheme.nuvio
     val previewShape = RoundedCornerShape(PosterZoomFinalCornerRadius)
@@ -327,11 +328,13 @@ fun NuvioPosterZoomActionOverlay(
                 modifier = Modifier.fillMaxSize().padding(insets).padding(margin),
                 contentAlignment = Alignment.Center,
             ) {
-                Row(
+                OrderedLandscapeRow(
+                    direction = driverSide.rowDirection,
                     modifier = Modifier.width(rowWidth),
                     horizontalArrangement = Arrangement.spacedBy(gap),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    actionMenu()
                     Column(
                         modifier = Modifier.width(maxPosterWidth),
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -342,7 +345,6 @@ fun NuvioPosterZoomActionOverlay(
                             previewTitle(Modifier.fillMaxWidth())
                         }
                     }
-                    actionMenu()
                 }
             }
         } else {

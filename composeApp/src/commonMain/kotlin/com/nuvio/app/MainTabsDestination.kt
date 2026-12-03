@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.only
@@ -37,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -49,6 +49,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.app.core.ui.LocalBottomInsetsConsumed
 import com.nuvio.app.core.ui.LocalLandscapeBrowsing
+import com.nuvio.app.core.ui.LocalLandscapeDriverSide
+import com.nuvio.app.core.ui.OrderedLandscapeRow
 import com.nuvio.app.core.ui.landscapeBrowsingInsets
 import com.nuvio.app.core.ui.LocalNuvioBottomNavigationOverlayPadding
 import com.nuvio.app.core.ui.LocalNuvioNavBarScrollState
@@ -197,7 +199,8 @@ internal fun MainTabsDestination(
             },
         ) { innerPadding ->
             Box(modifier = Modifier.fillMaxSize()) {
-                Row(
+                OrderedLandscapeRow(
+                    direction = if (landscapeBrowsing) LocalLandscapeDriverSide.current.rowDirection else LocalLayoutDirection.current,
                     modifier = Modifier
                         .fillMaxSize()
                         .landscapeBrowsingInsets(),

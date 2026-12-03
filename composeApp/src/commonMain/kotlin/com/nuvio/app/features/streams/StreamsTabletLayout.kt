@@ -41,12 +41,16 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalLayoutDirection
 import coil3.compose.AsyncImage
 import com.nuvio.app.core.ui.platformPhysicalTopInset
 import com.nuvio.app.core.ui.shimmer
+import com.nuvio.app.core.ui.LocalLandscapeBrowsing
+import com.nuvio.app.core.ui.LocalLandscapeDriverSide
+import com.nuvio.app.core.ui.OrderedLandscapeRow
 import com.nuvio.app.core.ui.LocalOnBackdrop
 import com.nuvio.app.core.ui.LocalVerticalBarPadding
 import com.nuvio.app.isIos
@@ -147,40 +151,33 @@ internal fun TabletStreamsLayout(
 
         val verticalBar = LocalVerticalBarPadding.current
         val layoutDirection = LocalLayoutDirection.current
-        Row(modifier = Modifier.fillMaxSize()) {
-            Box(
-                modifier = Modifier
-                    .weight(0.4f)
-                    .fillMaxHeight()
-                    .padding(start = verticalBar.calculateStartPadding(layoutDirection))
-                    .padding(24.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (isEpisode && seasonNumber != null && episodeNumber != null) {
-                    TabletEpisodeInfoPanel(
-                        logo = logo,
-                        seasonNumber = seasonNumber,
-                        episodeNumber = episodeNumber,
-                        episodeTitle = episodeTitle,
-                        showTitle = title,
-                    )
-                } else {
-                    TabletMovieInfoPanel(
-                        title = title,
-                        logo = logo,
-                    )
-                }
-            }
-
+        val landscapeBrowsing = LocalLandscapeBrowsing.current
+        val rowDirection = when {
+            landscapeBrowsing -> LocalLandscapeDriverSide.current.rowDirection
+            layoutDirection == LayoutDirection.Ltr -> LayoutDirection.Rtl
+            else -> LayoutDirection.Ltr
+        }
+        val panelTop = when {
+            landscapeBrowsing -> platformPhysicalTopInset() + 8.dp
+            isIos -> platformPhysicalTopInset() + 60.dp
+            else -> 60.dp
+        }
+        OrderedLandscapeRow(
+            direction = rowDirection,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = if (landscapeBrowsing) 8.dp else 0.dp),
+            horizontalArrangement = Arrangement.spacedBy(if (landscapeBrowsing) 8.dp else 0.dp),
+        ) {
             Box(
                 modifier = Modifier
                     .weight(0.6f)
                     .fillMaxHeight()
                     .padding(end = verticalBar.calculateEndPadding(layoutDirection))
                     .padding(
-                        top = if (isIos) platformPhysicalTopInset() + 60.dp else 60.dp,
-                        end = 12.dp,
-                        bottom = 12.dp,
+                        top = panelTop,
+                        end = if (landscapeBrowsing) 0.dp else 12.dp,
+                        bottom = if (landscapeBrowsing) 8.dp else 12.dp,
                     ),
             ) {
                 Box(
@@ -197,7 +194,7 @@ internal fun TabletStreamsLayout(
                         Column(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .padding(16.dp),
+                                .padding(if (landscapeBrowsing) 8.dp else 16.dp),
                         ) {
                             if ((resumePositionMs != null && resumePositionMs > 0L) || (resumeProgressFraction != null && resumeProgressFraction > 0f)) {
                                 ResumeBanner(
@@ -231,6 +228,30 @@ internal fun TabletStreamsLayout(
                             )
                         }
                     }
+                }
+            }
+
+            Box(
+                modifier = Modifier
+                    .weight(0.4f)
+                    .fillMaxHeight()
+                    .padding(start = verticalBar.calculateStartPadding(layoutDirection))
+                    .padding(if (landscapeBrowsing) 12.dp else 24.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (isEpisode && seasonNumber != null && episodeNumber != null) {
+                    TabletEpisodeInfoPanel(
+                        logo = logo,
+                        seasonNumber = seasonNumber,
+                        episodeNumber = episodeNumber,
+                        episodeTitle = episodeTitle,
+                        showTitle = title,
+                    )
+                } else {
+                    TabletMovieInfoPanel(
+                        title = title,
+                        logo = logo,
+                    )
                 }
             }
         }

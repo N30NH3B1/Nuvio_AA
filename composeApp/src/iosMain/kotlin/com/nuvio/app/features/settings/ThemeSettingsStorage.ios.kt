@@ -16,6 +16,7 @@ actual object ThemeSettingsStorage {
     private const val amoledEnabledKey = "amoled_enabled"
     private const val liquidGlassNativeTabBarEnabledKey = "liquid_glass_native_tab_bar_enabled"
     private const val selectedAppLanguageKey = "selected_app_language"
+    private const val landscapeDriverSideKey = "landscape_driver_side"
     private const val navBarStyleKey = "nav_bar_style"
     private const val navBarGlowEnabledKey = "nav_bar_glow_enabled"
     private val profileScopedSyncKeys = listOf(
@@ -113,6 +114,13 @@ actual object ThemeSettingsStorage {
             forKey = "AppleLanguages",
         )
         NSUserDefaults.standardUserDefaults.synchronize()
+    }
+
+    actual fun loadLandscapeDriverSide(): String? =
+        NSUserDefaults.standardUserDefaults.stringForKey(landscapeDriverSideKey)
+
+    actual fun saveLandscapeDriverSide(side: String) {
+        NSUserDefaults.standardUserDefaults.setObject(side, forKey = landscapeDriverSideKey)
     }
 
     actual fun loadNavBarStyle(): String? =

@@ -51,6 +51,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import androidx.navigation3.ui.NavDisplay
+import com.nuvio.app.core.ui.LocalLandscapeDriverSide
 import com.nuvio.app.core.ui.LocalLandscapeBrowsing
 import com.nuvio.app.core.ui.isLandscapeBrowsingWindow
 import com.nuvio.app.core.ui.LocalPosterClickAnchor
@@ -1313,6 +1314,7 @@ internal fun MainAppContent(
             selectedContinueWatchingForActions = item
         }
 
+        val landscapeDriverSide by ThemeSettingsRepository.landscapeDriverSide.collectAsStateWithLifecycle()
         AppUpdaterHost(
             controller = appUpdaterController,
             modifier = Modifier.fillMaxSize(),
@@ -1342,6 +1344,7 @@ internal fun MainAppContent(
             SharedTransitionLayout {
                 CompositionLocalProvider(
                     LocalLandscapeBrowsing provides landscapeBrowsing,
+                    LocalLandscapeDriverSide provides landscapeDriverSide,
                     LocalPosterClickAnchor provides if (posterNavigationEnabled) posterNavigation::prepare else null,
                     LocalUseNativeNavigation provides useNativeNavigation,
                     LocalNativeNavigationBarHidden provides (currentRoute?.hidesNavigationBar == true),
@@ -1772,6 +1775,7 @@ internal fun MainAppContent(
                         isWatched = isWatched,
                         anchor = selectedPosterAnchor,
                         landscapeBrowsing = landscapeBrowsing,
+                        driverSide = landscapeDriverSide,
                         actions = listOf(
                             PosterZoomOverlayAction(
                                 icon = if (isSaved) Icons.Default.DeleteOutline else Icons.Default.Add,
@@ -1932,6 +1936,7 @@ internal fun MainAppContent(
                             depthSurface = NuvioCardDepthSurface.ContinueWatching,
                             anchor = anchor,
                             landscapeBrowsing = landscapeBrowsing,
+                            driverSide = landscapeDriverSide,
                             anchorContainsTitle = continueWatchingPreferencesUiState.style == ContinueWatchingSectionStyle.Card,
                             actions = buildList {
                                 if (showDetailsOption) {

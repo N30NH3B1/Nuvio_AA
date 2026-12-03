@@ -4,8 +4,7 @@ import com.nuvio.app.core.build.AppFeaturePolicy
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -23,7 +22,9 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -45,6 +46,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -383,7 +385,7 @@ fun SettingsScreen(
 
         if (isSelectedTab || page == SettingsPage.Root) {
             pageStateHolder.SaveableStateProvider("content") {
-                if (maxWidth >= 768.dp || (LocalLandscapeBrowsing.current && maxWidth >= 540.dp)) {
+                if (maxWidth >= 768.dp || LocalLandscapeBrowsing.current) {
                     TabletSettingsScreen(
                         page = page,
                         scrollToTopRequests = scrollToTopRequests,
@@ -880,7 +882,7 @@ private fun TabletSettingsScreen(
     val activeCategory = settingsCategoryForName(selectedCategory)
     val statusBarPadding = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val landscapeBrowsing = LocalLandscapeBrowsing.current
-    val topOffset = if (landscapeBrowsing) statusBarPadding + 12.dp else max(statusBarPadding + 24.dp, 48.dp) + 64.dp
+    val topOffset = if (landscapeBrowsing) 0.dp else max(statusBarPadding + 24.dp, 48.dp) + 64.dp
     val bottomPadding = if (landscapeBrowsing) nuvioSafeBottomPadding(16.dp) else 0.dp
 
     LaunchedEffect(page) {
@@ -894,46 +896,47 @@ private fun TabletSettingsScreen(
         onPageChange(page)
     }
 
+    fun selectCategory(category: SettingsCategory) {
+        selectedCategory = category.name
+        if (page != SettingsPage.Root) onPageChange(SettingsPage.Root)
+    }
+
     val saveableStateHolder = rememberSaveableStateHolder()
 
     Row(modifier = Modifier.fillMaxSize()) {
-        Surface(
-            modifier = Modifier
-                .width(if (landscapeBrowsing) 168.dp else 280.dp)
-                .fillMaxSize(),
-            color = MaterialTheme.colorScheme.surface,
-        ) {
-            Column(
+        if (!landscapeBrowsing) {
+            Surface(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .then(if (landscapeBrowsing) Modifier.verticalScroll(rememberScrollState()) else Modifier)
-                    .padding(top = topOffset, bottom = bottomPadding),
+                    .width(280.dp)
+                    .fillMaxSize(),
+                color = MaterialTheme.colorScheme.surface,
             ) {
-                Text(
-                    text = stringResource(Res.string.compose_settings_page_root),
+                Column(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp)
-                        .padding(bottom = 20.dp),
-                    style = if (landscapeBrowsing) MaterialTheme.typography.titleLarge else MaterialTheme.typography.displayLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    fontWeight = FontWeight.Bold,
-                )
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-
-                Spacer(modifier = Modifier.height(10.dp))
-                SettingsCategory.entries.forEach { category ->
-                    SettingsSidebarItem(
-                        label = stringResource(category.labelRes),
-                        icon = category.icon,
-                        selected = category == activeCategory,
-                        onClick = {
-                            selectedCategory = category.name
-                            if (page != SettingsPage.Root) {
-                                onPageChange(SettingsPage.Root)
-                            }
-                        },
+                        .fillMaxSize()
+                        .padding(top = topOffset),
+                ) {
+                    Text(
+                        text = stringResource(Res.string.compose_settings_page_root),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 24.dp)
+                            .padding(bottom = 20.dp),
+                        style = MaterialTheme.typography.displayLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.Bold,
                     )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+                    Spacer(modifier = Modifier.height(10.dp))
+                    SettingsCategory.entries.forEach { category ->
+                        SettingsSidebarItem(
+                            label = stringResource(category.labelRes),
+                            icon = category.icon,
+                            selected = category == activeCategory,
+                            onClick = { selectCategory(category) },
+                        )
+                    }
                 }
             }
         }
@@ -1000,7 +1003,39 @@ private fun TabletSettingsScreen(
                 ),
                 verticalArrangement = Arrangement.spacedBy(18.dp),
             ) {
-                if (showInternalHeader) {
+                if (landscapeBrowsing) {
+                    stickyHeader {
+                        val colorScheme = MaterialTheme.colorScheme
+                        ScrollableTabRow(
+                            selectedTabIndex = activeCategory.ordinal,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(colorScheme.surface)
+                                .padding(top = statusBarPadding),
+                            edgePadding = 0.dp,
+                            containerColor = colorScheme.surface,
+                            contentColor = colorScheme.onSurface,
+                        ) {
+                            SettingsCategory.entries.forEach { category ->
+                                Tab(
+                                    selected = category == activeCategory,
+                                    onClick = {
+                                        if (page == SettingsPage.Root) listState.requestScrollToItem(0)
+                                        selectCategory(category)
+                                    },
+                                    text = {
+                                        Text(
+                                            text = stringResource(category.labelRes),
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    },
+                                )
+                            }
+                        }
+                    }
+                }
+                if (showInternalHeader && (!landscapeBrowsing || page != SettingsPage.Root || settingsSearchQuery.isNotBlank())) {
                     item {
                         val previousPage = page.previousPage()
                         TabletPageHeader(
