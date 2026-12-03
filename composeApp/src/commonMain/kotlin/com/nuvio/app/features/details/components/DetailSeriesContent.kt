@@ -18,6 +18,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import com.nuvio.app.core.ui.LocalLandscapeBrowsing
 import com.nuvio.app.core.ui.rememberPosterCardStyleUiState
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -996,9 +997,10 @@ private data class EpisodeHorizontalCardMetrics(
 private fun rememberEpisodeHorizontalCardMetrics(maxWidthDp: Float): EpisodeHorizontalCardMetrics {
     val posterCardStyle = rememberPosterCardStyleUiState()
     val userCornerRadius = posterCardStyle.cornerRadiusDp.dp
-    return remember(maxWidthDp, userCornerRadius) {
+    val landscapeBrowsing = LocalLandscapeBrowsing.current
+    return remember(maxWidthDp, userCornerRadius, landscapeBrowsing) {
         when {
-            maxWidthDp >= 1300f -> EpisodeHorizontalCardMetrics(
+            !landscapeBrowsing && maxWidthDp >= 1300f -> EpisodeHorizontalCardMetrics(
                 rowHorizontalPadding = 0.dp,
                 rowVerticalPadding = 0.dp,
                 itemSpacing = 18.dp,
@@ -1021,7 +1023,7 @@ private fun rememberEpisodeHorizontalCardMetrics(maxWidthDp: Float): EpisodeHori
                 imdbLogoHeight = 14.dp,
             )
 
-            maxWidthDp >= 1000f -> EpisodeHorizontalCardMetrics(
+            !landscapeBrowsing && maxWidthDp >= 1000f -> EpisodeHorizontalCardMetrics(
                 rowHorizontalPadding = 0.dp,
                 rowVerticalPadding = 0.dp,
                 itemSpacing = 16.dp,
@@ -1044,7 +1046,7 @@ private fun rememberEpisodeHorizontalCardMetrics(maxWidthDp: Float): EpisodeHori
                 imdbLogoHeight = 13.dp,
             )
 
-            maxWidthDp >= 760f -> EpisodeHorizontalCardMetrics(
+            !landscapeBrowsing && maxWidthDp >= 760f -> EpisodeHorizontalCardMetrics(
                 rowHorizontalPadding = 0.dp,
                 rowVerticalPadding = 0.dp,
                 itemSpacing = 14.dp,
@@ -1070,9 +1072,9 @@ private fun rememberEpisodeHorizontalCardMetrics(maxWidthDp: Float): EpisodeHori
             else -> EpisodeHorizontalCardMetrics(
                 rowHorizontalPadding = 0.dp,
                 rowVerticalPadding = 0.dp,
-                itemSpacing = 12.dp,
-                cardWidth = 296.dp,
-                cardHeight = 184.dp,
+                itemSpacing = if (landscapeBrowsing) 8.dp else 12.dp,
+                cardWidth = if (landscapeBrowsing) 232.dp else 296.dp,
+                cardHeight = if (landscapeBrowsing) 142.dp else 184.dp,
                 cornerRadius = userCornerRadius,
                 contentPadding = 10.dp,
                 contentBottomPadding = 12.dp,

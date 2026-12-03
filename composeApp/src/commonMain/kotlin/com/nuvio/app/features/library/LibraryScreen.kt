@@ -312,7 +312,7 @@ fun LibraryScreen(
     }
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-        val gridColumns = remember(maxWidth) { posterGridColumnCountForWidth(maxWidth) }
+        val gridColumns = posterGridColumnCountForWidth(maxWidth)
 
         NuvioScreen(
             modifier = Modifier.fillMaxSize(),

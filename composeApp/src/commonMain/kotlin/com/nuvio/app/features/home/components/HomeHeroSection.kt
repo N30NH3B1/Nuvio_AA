@@ -55,6 +55,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.nuvio.app.core.ui.LocalLandscapeBrowsing
 import com.nuvio.app.core.ui.focusedAlignment
 import com.nuvio.app.core.ui.rememberBackdropFocusState
 import com.nuvio.app.core.ui.revealAlpha
@@ -161,6 +162,7 @@ fun HomeHeroSection(
             maxWidthDp = maxWidth.value,
             viewportHeightDp = viewportHeight?.value,
             mobileBelowSectionHeightHintDp = mobileBelowSectionHeightHint?.value,
+            landscapeBrowsing = LocalLandscapeBrowsing.current,
         )
         val heroWidthPx = with(LocalDensity.current) { maxWidth.toPx() }
         val heroHeightPx = with(LocalDensity.current) { layout.heroHeight.toPx() }
@@ -413,6 +415,7 @@ fun HomeHeroReservedSpace(
             maxWidthDp = maxWidth.value,
             viewportHeightDp = viewportHeight?.value,
             mobileBelowSectionHeightHintDp = mobileBelowSectionHeightHint?.value,
+            landscapeBrowsing = LocalLandscapeBrowsing.current,
         )
 
         Spacer(
@@ -491,14 +494,15 @@ internal fun homeHeroLayout(
     maxWidthDp: Float,
     viewportHeightDp: Float? = null,
     mobileBelowSectionHeightHintDp: Float? = null,
+    landscapeBrowsing: Boolean = false,
 ): HomeHeroLayout =
     when {
         viewportHeightDp != null &&
             viewportHeightDp > 0f &&
             viewportHeightDp <= 480f &&
-            maxWidthDp >= viewportHeightDp * 1.5f -> HomeHeroLayout(
+            (landscapeBrowsing || maxWidthDp >= viewportHeightDp * 1.5f) -> HomeHeroLayout(
             isTablet = true,
-            heroHeight = (viewportHeightDp * 0.72f).dp,
+            heroHeight = (viewportHeightDp * if (landscapeBrowsing) 0.60f else 0.72f).dp,
             contentMaxWidth = 480.dp,
             contentWidthFraction = 0.65f,
             contentHorizontalPadding = 24.dp,

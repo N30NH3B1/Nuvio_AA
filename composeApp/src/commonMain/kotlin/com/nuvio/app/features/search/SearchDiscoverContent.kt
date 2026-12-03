@@ -19,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nuvio.app.core.network.NetworkCondition
+import com.nuvio.app.core.ui.LocalLandscapeBrowsing
 import com.nuvio.app.core.ui.NuvioDropdownChip
 import com.nuvio.app.core.ui.NuvioDropdownOption
 import com.nuvio.app.core.ui.NuvioNetworkOfflineCard
@@ -124,7 +125,7 @@ private fun DiscoverSectionHeader(modifier: Modifier = Modifier) {
     Text(
         text = stringResource(Res.string.compose_search_discover_title),
         modifier = modifier,
-        style = MaterialTheme.typography.displaySmall,
+        style = if (LocalLandscapeBrowsing.current) MaterialTheme.typography.titleLarge else MaterialTheme.typography.displaySmall,
         color = MaterialTheme.colorScheme.onBackground,
     )
 }

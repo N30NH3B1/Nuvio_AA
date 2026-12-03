@@ -60,6 +60,7 @@ import com.nuvio.app.core.ui.ScopedDisintegrationTracker
 import com.nuvio.app.core.ui.landscapePosterHeightForWidth
 import com.nuvio.app.core.ui.landscapePosterWidth
 import com.nuvio.app.core.ui.posterCardClickable
+import com.nuvio.app.core.ui.LocalLandscapeBrowsing
 import com.nuvio.app.core.ui.rememberPosterCardStyleUiState
 import com.nuvio.app.features.cloud.CloudLibraryContentType
 import com.nuvio.app.features.cloud.cloudLibraryDisplayArtworkUrl
@@ -311,7 +312,11 @@ internal fun HomeContinueWatchingSection(
                 modifier = Modifier.fillMaxWidth(),
                 title = title,
                 sectionPadding = homeSectionHorizontalPaddingForWidth(maxWidth.value),
-                layout = rememberContinueWatchingLayout(maxWidth.value, rememberPosterCardStyleUiState()),
+                layout = rememberContinueWatchingLayout(
+                    maxWidth.value,
+                    rememberPosterCardStyleUiState(),
+                    landscapeBrowsing = LocalLandscapeBrowsing.current,
+                ),
                 listState = listState,
                 onItemClick = onItemClick,
                 onItemLongPress = onItemLongPress,
@@ -1243,8 +1248,27 @@ internal data class ContinueWatchingLayout(
 internal fun rememberContinueWatchingLayout(
     maxWidthDp: Float,
     posterCardStyle: PosterCardStyleUiState = PosterCardStyleUiState(),
+    landscapeBrowsing: Boolean = false,
 ): ContinueWatchingLayout {
     return when {
+        landscapeBrowsing -> ContinueWatchingLayout(
+            itemGap = 8.dp,
+            wideCardWidth = 216.dp,
+            wideCardHeight = 100.dp,
+            widePosterStripWidth = 64.dp,
+            wideContentPadding = 8.dp,
+            posterCardWidth = posterCardStyle.widthDp.dp,
+            posterCardHeight = posterCardStyle.heightDp.dp,
+            progressHeight = 4.dp,
+            wideTitleSize = 14.sp,
+            wideMetaSize = 12.sp,
+            posterTitleSize = 13.sp,
+            posterTitleBlockHeight = 38.dp,
+            posterMetaSize = 12.sp,
+            progressLabelSize = 11.sp,
+            wideBadgeTextSize = 10.sp,
+            posterBadgeTextSize = 10.sp,
+        )
         maxWidthDp >= 1440f -> ContinueWatchingLayout(
             itemGap = 20.dp,
             wideCardWidth = 400.dp,

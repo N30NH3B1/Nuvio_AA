@@ -79,6 +79,8 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import coil3.compose.AsyncImage
 import com.nuvio.app.core.ui.nuvioSafeBottomPadding
 import com.nuvio.app.core.ui.shimmer
+import com.nuvio.app.core.ui.LocalLandscapeBrowsing
+import com.nuvio.app.core.ui.landscapeBrowsingInsets
 import com.nuvio.app.core.ui.LocalVerticalBarPadding
 import com.nuvio.app.core.ui.centeredVerticalBarPadding
 import com.nuvio.app.features.debrid.DebridSettingsRepository
@@ -235,7 +237,8 @@ fun StreamsScreen(
     BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+            .background(MaterialTheme.colorScheme.background)
+            .landscapeBrowsingInsets(),
     ) {
         val isTabletLayout = maxWidth >= 768.dp
 
@@ -549,12 +552,13 @@ private fun MovieHeroBlock(
 ) {
     var logoLoadError by remember(logo) { mutableStateOf(false) }
     val logoUrl = logo?.takeIf { it.isNotBlank() }
+    val landscapeBrowsing = LocalLandscapeBrowsing.current
 
     Box(
         modifier = modifier
             .fillMaxWidth()
             .padding(centeredVerticalBarPadding())
-            .height(140.dp)
+            .height(if (landscapeBrowsing) 108.dp else 140.dp)
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)),
         contentAlignment = Alignment.Center,
     ) {
@@ -563,7 +567,7 @@ private fun MovieHeroBlock(
                 model = logoUrl,
                 contentDescription = title,
                 modifier = Modifier
-                    .height(80.dp)
+                    .height(if (landscapeBrowsing) 56.dp else 80.dp)
                     .fillMaxWidth(0.85f),
                 contentScale = ContentScale.Fit,
                 onError = { logoLoadError = true },
@@ -580,7 +584,7 @@ private fun MovieHeroBlock(
                 textAlign = TextAlign.Center,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(horizontal = 20.dp),
+                modifier = Modifier.padding(horizontal = if (landscapeBrowsing) 64.dp else 20.dp),
             )
         }
     }
@@ -639,13 +643,14 @@ private fun EpisodeHeroBlock(
     showTitle: String,
     modifier: Modifier = Modifier,
 ) {
+    val landscapeBrowsing = LocalLandscapeBrowsing.current
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .height(220.dp)
+            .height(if (landscapeBrowsing) 144.dp else 220.dp)
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
             .padding(LocalVerticalBarPadding.current)
-            .padding(horizontal = 16.dp)
+            .padding(start = if (landscapeBrowsing) 64.dp else 16.dp, end = 16.dp)
             .padding(bottom = 12.dp),
         verticalArrangement = Arrangement.Bottom,
     ) {

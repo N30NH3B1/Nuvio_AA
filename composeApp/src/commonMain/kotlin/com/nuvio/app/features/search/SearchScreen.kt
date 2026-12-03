@@ -46,7 +46,9 @@ import com.nuvio.app.core.network.NetworkCondition
 import com.nuvio.app.core.network.NetworkStatusRepository
 import com.nuvio.app.core.ui.NuvioInputField
 import com.nuvio.app.core.ui.NuvioTokens
+import com.nuvio.app.core.ui.LocalLandscapeBrowsing
 import com.nuvio.app.core.ui.NuvioScreen
+import com.nuvio.app.core.ui.platformPhysicalTopInset
 import com.nuvio.app.core.ui.NuvioNetworkOfflineCard
 import com.nuvio.app.core.ui.NuvioScreenHeader
 import com.nuvio.app.core.ui.nuvioConsumePointerEvents
@@ -233,12 +235,9 @@ fun SearchScreen(
     BoxWithConstraints(
         modifier = modifier.fillMaxSize(),
     ) {
-        val discoverColumns = remember(maxWidth) {
-            posterGridColumnCountForWidth(maxWidth)
-        }
-        val homeSectionPadding = remember(maxWidth) {
-            homeSectionHorizontalPaddingForWidth(maxWidth.value)
-        }
+        val landscapeBrowsing = LocalLandscapeBrowsing.current
+        val discoverColumns = posterGridColumnCountForWidth(maxWidth)
+        val homeSectionPadding = homeSectionHorizontalPaddingForWidth(maxWidth.value)
         val headerTitle = when {
             query.isNotBlank() -> stringResource(Res.string.compose_nav_search)
             discoverInFocus -> stringResource(Res.string.compose_search_discover_title)
@@ -247,6 +246,7 @@ fun SearchScreen(
 
         NuvioScreen(
             horizontalPadding = 0.dp,
+            topPadding = if (landscapeBrowsing) platformPhysicalTopInset() + 8.dp else null,
             listState = listState,
             modifier = Modifier.fillMaxSize(),
         ) {
@@ -261,12 +261,16 @@ fun SearchScreen(
                 androidx.compose.foundation.layout.Column(
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    NuvioScreenHeader(
-                        title = headerTitle,
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                    )
-                    androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(6.dp))
-                    androidx.compose.foundation.layout.Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+                    if (!landscapeBrowsing) {
+                        NuvioScreenHeader(
+                            title = headerTitle,
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                        )
+                        androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(6.dp))
+                    }
+                    androidx.compose.foundation.layout.Box(
+                        modifier = Modifier.padding(horizontal = if (landscapeBrowsing) homeSectionPadding else 16.dp),
+                    ) {
                         NuvioInputField(
                             value = query,
                             onValueChange = { query = it },
@@ -291,7 +295,7 @@ fun SearchScreen(
                             },
                         )
                     }
-                    androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(14.dp))
+                    androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(if (landscapeBrowsing) 4.dp else 14.dp))
                 }
             }
         }

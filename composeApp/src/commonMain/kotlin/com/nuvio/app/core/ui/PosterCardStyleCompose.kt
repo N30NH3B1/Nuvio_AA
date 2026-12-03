@@ -8,5 +8,5 @@ import androidx.compose.runtime.collectAsState
 internal fun rememberPosterCardStyleUiState(): PosterCardStyleUiState {
     PosterCardStyleRepository.ensureLoaded()
     val uiState by PosterCardStyleRepository.uiState.collectAsState()
-    return uiState
+    return if (LocalLandscapeBrowsing.current) uiState.compactForLandscape() else uiState
 }

@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.nuvio.app.core.format.formatReleaseDateForDisplay
+import com.nuvio.app.core.ui.LocalLandscapeBrowsing
 import com.nuvio.app.core.ui.NuvioCardDepthSurface
 import com.nuvio.app.core.ui.NuvioPosterWatchedOverlay
 import com.nuvio.app.core.ui.SkeletonPoster
@@ -36,14 +37,19 @@ import com.nuvio.app.features.home.MetaPreview
 import com.nuvio.app.features.home.PosterShape
 import com.nuvio.app.features.watching.application.WatchingState
 
+@Composable
 internal fun posterGridColumnCountForWidth(screenWidth: Dp): Int =
     when {
+        LocalLandscapeBrowsing.current -> landscapePosterGridColumnCount(screenWidth)
         screenWidth >= 1400.dp -> 7
         screenWidth >= 1200.dp -> 6
         screenWidth >= 1000.dp -> 5
         screenWidth >= 840.dp -> 4
         else -> 3
     }
+
+internal fun landscapePosterGridColumnCount(screenWidth: Dp): Int =
+    ((screenWidth - 24.dp + 8.dp) / 96.dp).toInt().coerceAtLeast(3)
 
 @Composable
 internal fun PosterGridRow(
@@ -59,7 +65,7 @@ internal fun PosterGridRow(
 
     Row(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (LocalLandscapeBrowsing.current) 8.dp else 12.dp),
         verticalAlignment = Alignment.Top,
     ) {
         items.forEach { item ->
@@ -92,7 +98,7 @@ internal fun PosterGridSkeletonRow(
 
     Row(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (LocalLandscapeBrowsing.current) 8.dp else 12.dp),
     ) {
         repeat(columns) {
             SkeletonPoster(

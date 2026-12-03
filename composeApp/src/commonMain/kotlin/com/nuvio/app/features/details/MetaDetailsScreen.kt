@@ -86,6 +86,8 @@ import com.nuvio.app.core.i18n.localizedSeasonEpisodeCode
 import com.nuvio.app.core.ui.ArtworkBackdrop
 import com.nuvio.app.core.ui.LocalOnBackdrop
 import com.nuvio.app.core.ui.NuvioBackButton
+import com.nuvio.app.core.ui.landscapeBrowsingInsets
+import com.nuvio.app.core.ui.LocalLandscapeBrowsing
 import com.nuvio.app.core.ui.LocalVerticalBarPadding
 import com.nuvio.app.core.ui.verticalBarWidth
 import com.nuvio.app.core.ui.NuvioCardDepthSurface
@@ -1041,12 +1043,19 @@ fun MetaDetailsScreen(
                     ?.audioUrl
                     ?.takeIf { heroTrailerSourceUrl != null && it.isNotBlank() }
 
-                BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                val landscapeBrowsing = LocalLandscapeBrowsing.current
+                BoxWithConstraints(
+                    modifier = Modifier.fillMaxSize().landscapeBrowsingInsets(),
+                ) {
                     val colorScheme = MaterialTheme.colorScheme
-                    val useTabletLayout = minOf(maxWidth, maxHeight) >= 600.dp
+                    val useTabletLayout = landscapeBrowsing || minOf(maxWidth, maxHeight) >= 600.dp
                     val screenHeight = maxHeight
                     val isTablet = useTabletLayout || maxWidth >= 720.dp
-                    val contentHorizontalPadding = if (isTablet) 32.dp else 18.dp
+                    val contentHorizontalPadding = when {
+                        landscapeBrowsing -> 12.dp
+                        isTablet -> 32.dp
+                        else -> 18.dp
+                    }
                     val contentMaxWidth = detailTabletContentMaxWidth(maxWidth, isTablet)
                     val backdropUrl = meta.background ?: meta.poster
                     val backgroundMode = metaScreenSettingsUiState.backgroundMode
@@ -1189,7 +1198,7 @@ fun MetaDetailsScreen(
                                                             playEnabled = isPrimaryPlayEnabled,
                                                             isSaved = isSaved,
                                                             isWatched = isWatched,
-                                                            isTablet = true,
+                                                            isTablet = !landscapeBrowsing,
                                                             shuffleEnabled = shuffleSettings.enabled,
                                                             onPlayClick = onPrimaryPlayClick,
                                                             onPlayLongClick = if (showManualPlayOption) onPrimaryPlayLongClick else null,
