@@ -5,7 +5,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -42,13 +43,44 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import coil3.compose.AsyncImage
 import com.nuvio.app.core.ui.ArtworkBackdrop
+import com.nuvio.app.core.ui.LandscapeDriverSide
+import com.nuvio.app.core.ui.LocalLandscapeBrowsing
+import com.nuvio.app.core.ui.LocalLandscapeDriverSide
 import com.nuvio.app.core.ui.NuvioBackButton
+import com.nuvio.app.core.ui.OrderedLandscapeRow
 import com.nuvio.app.core.ui.platformPhysicalTopInset
 import com.nuvio.app.features.details.MetaDetails
 import com.nuvio.app.isIos
 import com.nuvio.app.navigation.LocalUseNativeNavigation
 import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
+
+@Composable
+internal fun DetailHeroBackButton(
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val landscapeBrowsing = LocalLandscapeBrowsing.current
+    val alignment = when {
+        !landscapeBrowsing -> Alignment.TopStart
+        LocalLandscapeDriverSide.current == LandscapeDriverSide.Right -> AbsoluteAlignment.TopRight
+        else -> AbsoluteAlignment.TopLeft
+    }
+    Box(modifier = modifier.fillMaxWidth()) {
+        NuvioBackButton(
+            onClick = onBack,
+            modifier = Modifier
+                .align(alignment)
+                .padding(
+                    start = 12.dp,
+                    top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 8.dp,
+                    end = if (landscapeBrowsing) 12.dp else 0.dp,
+                ),
+            containerColor = Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.onBackground,
+        )
+    }
+}
 
 @Composable
 fun DetailFloatingHeader(
@@ -62,6 +94,7 @@ fun DetailFloatingHeader(
     modifier: Modifier = Modifier,
 ) {
     val useNativeNavigation = LocalUseNativeNavigation.current
+    val landscapeBrowsing = LocalLandscapeBrowsing.current
     val safeAreaTop = if (useNativeNavigation) {
         platformPhysicalTopInset()
     } else {
@@ -99,10 +132,15 @@ fun DetailFloatingHeader(
             if (background != null) {
                 Box(modifier = Modifier.matchParentSize()) { background() }
             }
-            Row(
+            OrderedLandscapeRow(
+                direction = if (landscapeBrowsing) LocalLandscapeDriverSide.current.rowDirection else LocalLayoutDirection.current,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = headerTopPadding, start = 16.dp, end = 16.dp)
+                    .padding(
+                        top = headerTopPadding,
+                        start = if (landscapeBrowsing) 12.dp else 16.dp,
+                        end = if (landscapeBrowsing) 12.dp else 16.dp,
+                    )
                     .height(56.dp)
                     .graphicsLayer { alpha = progress },
                 horizontalArrangement = Arrangement.SpaceBetween,

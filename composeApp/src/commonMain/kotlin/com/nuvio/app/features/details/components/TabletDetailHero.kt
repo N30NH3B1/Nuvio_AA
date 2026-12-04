@@ -39,6 +39,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
@@ -73,7 +74,9 @@ import nuvio.composeapp.generated.resources.details_director
 import nuvio.composeapp.generated.resources.details_writer
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import com.nuvio.app.core.ui.LandscapeDriverSide
 import com.nuvio.app.core.ui.LocalLandscapeBrowsing
+import com.nuvio.app.core.ui.LocalLandscapeDriverSide
 import com.nuvio.app.core.ui.LocalVerticalBarPadding
 
 @Composable
@@ -418,14 +421,20 @@ fun TabletDetailHero(
         }
 
         if (heroTrailerSourceUrl != null) {
+            val muteAlignment = when {
+                !landscapeBrowsing -> Alignment.TopEnd
+                LocalLandscapeDriverSide.current == LandscapeDriverSide.Right -> AbsoluteAlignment.TopLeft
+                else -> AbsoluteAlignment.TopRight
+            }
             Surface(
                 onClick = onHeroTrailerMuteToggle,
                 enabled = heroTrailerReady,
                 modifier = Modifier
-                    .align(Alignment.TopEnd)
+                    .align(muteAlignment)
                     .padding(LocalVerticalBarPadding.current)
                     .padding(
                         top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + space.s8,
+                        start = if (landscapeBrowsing) horizontalPadding else 0.dp,
                         end = horizontalPadding,
                     )
                     .size(40.dp)

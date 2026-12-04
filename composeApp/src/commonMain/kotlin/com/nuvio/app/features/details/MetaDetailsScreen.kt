@@ -85,7 +85,6 @@ import com.nuvio.app.core.i18n.localizedEpisodeTitle
 import com.nuvio.app.core.i18n.localizedSeasonEpisodeCode
 import com.nuvio.app.core.ui.ArtworkBackdrop
 import com.nuvio.app.core.ui.LocalOnBackdrop
-import com.nuvio.app.core.ui.NuvioBackButton
 import com.nuvio.app.core.ui.landscapeBrowsingInsets
 import com.nuvio.app.core.ui.LocalLandscapeBrowsing
 import com.nuvio.app.core.ui.PosterLandscapeAspectRatio
@@ -111,6 +110,7 @@ import com.nuvio.app.features.details.components.DetailCastSection
 import com.nuvio.app.features.details.components.DetailCommentsSection
 import com.nuvio.app.features.details.components.CinematicHeaderBackdrop
 import com.nuvio.app.features.details.components.DetailFloatingHeader
+import com.nuvio.app.features.details.components.DetailHeroBackButton
 import com.nuvio.app.features.details.components.DetailHero
 import com.nuvio.app.features.details.components.DetailMetaInfo
 import com.nuvio.app.features.details.components.DetailPosterRailSection
@@ -1656,15 +1656,7 @@ fun MetaDetailsScreen(
         }
 
         if (displayedMeta == null) {
-            NuvioBackButton(
-                onClick = onBack,
-                modifier = Modifier.padding(
-                    start = 12.dp,
-                    top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 8.dp,
-                ),
-                containerColor = Color.Transparent,
-                contentColor = MaterialTheme.colorScheme.onBackground,
-            )
+            DetailHeroBackButton(onBack = onBack, modifier = Modifier.landscapeBrowsingInsets())
         }
         }
 
@@ -1872,7 +1864,7 @@ private fun MetaDetails.isSeriesLikeForEpisodeRatings(): Boolean {
 }
 
 @Composable
-private fun DetailHeaderOverlay(
+internal fun DetailHeaderOverlay(
     meta: MetaDetails,
     isSaved: Boolean,
     isHeroCollapsed: State<Boolean>,
@@ -1892,17 +1884,9 @@ private fun DetailHeaderOverlay(
     )
 
     if (headerProgress <= 0.05f) {
-        NuvioBackButton(
-            onClick = onBack,
-            modifier = Modifier
-                .padding(LocalVerticalBarPadding.current)
-                .padding(
-                    start = 12.dp,
-                    top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 8.dp,
-                )
-                .zIndex(2f),
-            containerColor = Color.Transparent,
-            contentColor = MaterialTheme.colorScheme.onBackground,
+        DetailHeroBackButton(
+            onBack = onBack,
+            modifier = Modifier.padding(LocalVerticalBarPadding.current).zIndex(2f),
         )
     }
 
