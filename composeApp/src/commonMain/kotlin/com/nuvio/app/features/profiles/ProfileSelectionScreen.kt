@@ -1,5 +1,6 @@
 package com.nuvio.app.features.profiles
 
+import com.nuvio.app.core.ui.placeLandscapeBack
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -298,7 +299,8 @@ fun ProfileSelectionScreen(
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .padding(LocalVerticalBarPadding.current)
-                    .padding(start = 16.dp, top = statusBarTop + 8.dp),
+                    .placeLandscapeBack()
+                    .padding(start = 16.dp, end = 16.dp, top = statusBarTop + 8.dp),
             )
         }
 

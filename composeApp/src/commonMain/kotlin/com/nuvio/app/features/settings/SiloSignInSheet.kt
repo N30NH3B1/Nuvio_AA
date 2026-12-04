@@ -225,7 +225,7 @@ private fun CodeStep(state: SiloSignInState, flow: SiloSignInFlow) {
     if (server.passwordSignIn) {
         SignInTextButton(stringResource(Res.string.silo_use_password), enabled = !state.busy) { flow.usePassword() }
     }
-    SignInTextButton(stringResource(Res.string.action_back), enabled = !state.busy) { flow.backToAddress() }
+    SignInTextButton(stringResource(Res.string.action_back), enabled = !state.busy, isBack = true) { flow.backToAddress() }
 }
 
 @Composable
@@ -281,7 +281,7 @@ private fun PasswordStep(state: SiloSignInState, flow: SiloSignInFlow) {
     if (server.codeSignIn) {
         SignInTextButton(stringResource(Res.string.silo_use_code), enabled = !state.busy) { flow.useCode() }
     }
-    SignInTextButton(stringResource(Res.string.action_back), enabled = !state.busy) { flow.backToAddress() }
+    SignInTextButton(stringResource(Res.string.action_back), enabled = !state.busy, isBack = true) { flow.backToAddress() }
 }
 
 @Composable

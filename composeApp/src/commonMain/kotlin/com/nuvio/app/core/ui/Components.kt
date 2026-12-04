@@ -167,14 +167,16 @@ fun NuvioScreenHeader(
                 .background(tokens.colors.background)
                 .nuvioConsumePointerEvents(),
         ) {}
-        Row(
+        OrderedLandscapeRow(
+            direction = backRowDirection(onBack != null),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = resolvedTopPadding, bottom = NuvioTokens.Space.s4),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.Bottom,
         ) {
-            Row(
+            OrderedLandscapeRow(
+                direction = backRowDirection(onBack != null),
                 modifier = Modifier.weight(1f),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(tokens.spacing.controlGap),

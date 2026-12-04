@@ -1,5 +1,7 @@
 package com.nuvio.app.features.shuffle
 
+import com.nuvio.app.core.ui.backRowDirection
+import com.nuvio.app.core.ui.OrderedLandscapeRow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -112,7 +114,11 @@ internal fun EpisodeShuffleSheet(
                 .padding(horizontal = 20.dp).padding(bottom = nuvioSafeBottomPadding(20.dp)),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            OrderedLandscapeRow(
+                direction = backRowDirection(preview != null),
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 if (preview != null) {
                     TextButton(enabled = !starting, onClick = { selected = null }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.action_back))

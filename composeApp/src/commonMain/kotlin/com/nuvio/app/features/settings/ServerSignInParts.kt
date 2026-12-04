@@ -1,5 +1,6 @@
 package com.nuvio.app.features.settings
 
+import com.nuvio.app.core.ui.placeLandscapeBack
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -134,7 +135,7 @@ internal fun SignInPinStep(
         enabled = pin.isNotBlank() && !busy,
         loading = busy,
     ) { onSubmit(pin) }
-    if (onBack != null) SignInTextButton(stringResource(Res.string.action_back), enabled = !busy, onClick = onBack)
+    if (onBack != null) SignInTextButton(stringResource(Res.string.action_back), enabled = !busy, isBack = true, onClick = onBack)
 }
 
 @Composable
@@ -184,9 +185,9 @@ internal fun SignInPrimaryButton(text: String, enabled: Boolean = true, loading:
 }
 
 @Composable
-internal fun SignInTextButton(text: String, enabled: Boolean = true, onClick: () -> Unit) {
+internal fun SignInTextButton(text: String, enabled: Boolean = true, isBack: Boolean = false, onClick: () -> Unit) {
     Spacer(modifier = Modifier.height(NuvioTokens.Space.s8))
     TextButton(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
-        Text(text = text, color = MaterialTheme.nuvio.colors.accent)
+        Text(text = text, color = MaterialTheme.nuvio.colors.accent, modifier = if (isBack) Modifier.placeLandscapeBack() else Modifier)
     }
 }

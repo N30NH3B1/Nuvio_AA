@@ -1,5 +1,6 @@
 package com.nuvio.app.features.details
 
+import com.nuvio.app.core.ui.placeLandscapeBack
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExperimentalSharedTransitionApi
@@ -162,7 +163,8 @@ fun PersonDetailScreen(
                 onClick = onBack,
                 modifier = Modifier
                     .windowInsetsPadding(WindowInsets.statusBars)
-                    .padding(start = 4.dp, top = 4.dp)
+                    .placeLandscapeBack()
+                    .padding(start = 4.dp, end = 4.dp, top = 4.dp)
                     .align(Alignment.TopStart),
             ) {
                 Icon(

@@ -1,5 +1,12 @@
 package com.nuvio.app
 
+import com.nuvio.app.features.settings.ThemeSettingsRepository
+import com.nuvio.app.core.ui.isLandscapeBrowsingWindow
+import com.nuvio.app.core.ui.LocalLandscapeDriverSide
+import com.nuvio.app.core.ui.LocalLandscapeBrowsing
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.BoxScope
 import com.nuvio.app.features.settings.PreloadAppBrandWordmark
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.MutableTransitionState
@@ -418,7 +425,7 @@ internal fun AppGate(
         )
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    AppGateLayout {
         AnimatedContent(
             targetState = gateScreen,
             label = "app_gate",
@@ -583,6 +590,19 @@ internal fun AppGate(
                     AppLoadingContent(modifier = Modifier.fillMaxSize())
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun AppGateLayout(content: @Composable BoxScope.() -> Unit) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val driverSide by ThemeSettingsRepository.landscapeDriverSide.collectAsStateWithLifecycle()
+        CompositionLocalProvider(
+            LocalLandscapeBrowsing provides (!isIos && isLandscapeBrowsingWindow(maxWidth, maxHeight)),
+            LocalLandscapeDriverSide provides driverSide,
+        ) {
+            content()
         }
     }
 }

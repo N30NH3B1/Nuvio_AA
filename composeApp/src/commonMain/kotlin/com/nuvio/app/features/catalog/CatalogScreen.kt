@@ -1,5 +1,6 @@
 package com.nuvio.app.features.catalog
 
+import com.nuvio.app.core.ui.placeLandscapeBack
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -266,8 +267,7 @@ private fun CatalogHeader(
     ) {
         NuvioBackButton(
             onClick = onBack,
-            modifier = Modifier
-                .size(40.dp),
+            modifier = Modifier.placeLandscapeBack().size(40.dp),
             containerColor = MaterialTheme.colorScheme.surface,
             contentColor = MaterialTheme.colorScheme.onSurface,
             iconSize = 24.dp,

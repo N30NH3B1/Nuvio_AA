@@ -1,5 +1,7 @@
 package com.nuvio.app.features.settings
 
+import com.nuvio.app.core.ui.backRowDirection
+import com.nuvio.app.core.ui.OrderedLandscapeRow
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -128,7 +130,8 @@ internal fun TabletPageHeader(
                 .matchParentSize()
                 .nuvioConsumePointerEvents(),
         )
-        Row(
+        OrderedLandscapeRow(
+            direction = backRowDirection(showBack),
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(tokens.spacing.listGap),

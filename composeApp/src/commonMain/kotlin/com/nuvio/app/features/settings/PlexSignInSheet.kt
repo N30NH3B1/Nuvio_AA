@@ -219,7 +219,7 @@ private fun UsersStep(state: PlexSignInState, flow: PlexSignInFlow) {
         onPick = flow::pickUser,
     )
     ErrorLine(state.error)
-    SignInTextButton(stringResource(Res.string.action_back), enabled = !state.busy) { flow.back() }
+    SignInTextButton(stringResource(Res.string.action_back), enabled = !state.busy, isBack = true) { flow.back() }
 }
 
 @Composable

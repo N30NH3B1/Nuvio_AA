@@ -1,5 +1,7 @@
 package com.nuvio.app.features.library
 
+import com.nuvio.app.core.ui.backRowDirection
+import com.nuvio.app.core.ui.OrderedLandscapeRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -79,7 +81,11 @@ fun LibraryListManagementDialog(
                 .padding(bottom = tokens.spacing.sheetPadding),
             verticalArrangement = Arrangement.spacedBy(tokens.spacing.listGap),
         ) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            OrderedLandscapeRow(
+                direction = backRowDirection(state.key != null),
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 if (state.key != null) {
                     IconButton(onClick = back, enabled = !state.isPending) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(Res.string.action_back))

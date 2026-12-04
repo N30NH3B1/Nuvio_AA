@@ -1,5 +1,8 @@
 package com.nuvio.app.core.ui
 
+import androidx.compose.ui.AbsoluteAlignment
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -31,6 +34,18 @@ internal enum class LandscapeDriverSide(val rowDirection: LayoutDirection) {
 
 internal val LocalLandscapeBrowsing = staticCompositionLocalOf { false }
 internal val LocalLandscapeDriverSide = staticCompositionLocalOf { LandscapeDriverSide.Left }
+
+@Composable
+internal fun backRowDirection(hasBack: Boolean = true): LayoutDirection =
+    if (hasBack && LocalLandscapeBrowsing.current) LocalLandscapeDriverSide.current.rowDirection
+    else LocalLayoutDirection.current
+
+@Composable
+internal fun Modifier.placeLandscapeBack(): Modifier {
+    if (!LocalLandscapeBrowsing.current) return this
+    val edge = if (LocalLandscapeDriverSide.current == LandscapeDriverSide.Right) AbsoluteAlignment.Right else AbsoluteAlignment.Left
+    return fillMaxWidth().wrapContentWidth(edge)
+}
 
 // Order the panes independently of the direction used to render their contents.
 @Composable
